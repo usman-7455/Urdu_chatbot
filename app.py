@@ -10,20 +10,23 @@ from model import load_model_and_vocab, normalize_urdu, simple_tokenize, greedy_
 def get_model():
     repo_id = "zentom/urdu"  # Your Hugging Face model repo
     
-    # Download files from Hugging Face Hub (cached automatically)
     model_path = hf_hub_download(repo_id=repo_id, filename="best_transformer_urdu.pth")
     vocab_path = hf_hub_download(repo_id=repo_id, filename="vocab_urdu.json")
-    
-    # Load using your existing function
+
     model, vocab = load_model_and_vocab(model_path, vocab_path, device="cpu")
     return model, vocab
+
 
 # =====================================================
 # 🗣️ Streamlit Urdu Chatbot Interface
 # =====================================================
 st.set_page_config(page_title="Urdu Chatbot", layout="centered")
-st.title(" Urdu Chatbot")
+st.title("🤖 Urdu Chatbot")
 st.caption("یہ چیٹ بوٹ اردو زبان میں تربیت یافتہ ٹرانسفارمر ماڈل استعمال کرتا ہے۔")
+
+# Session State to store rating
+if "rating" not in st.session_state:
+    st.session_state.rating = 0
 
 # User Input Box
 user_input = st.text_input("آپ کا پیغام:", placeholder="یہاں اپنا پیغام لکھیں...")
@@ -37,3 +40,24 @@ if user_input:
     
     response = greedy_decode(model, src, vocab)
     st.write("**بوٹ:**", response)
+
+    st.markdown("---")
+    st.subheader("🌟 چیٹ بوٹ کو ریٹنگ دیں:")
+
+    # Star Rating
+    col1, col2, col3, col4, col5 = st.columns(5)
+
+    if col1.button("⭐"):
+        st.session_state.rating = 1
+    if col2.button("⭐⭐"):
+        st.session_state.rating = 2
+    if col3.button("⭐⭐⭐"):
+        st.session_state.rating = 3
+    if col4.button("⭐⭐⭐⭐"):
+        st.session_state.rating = 4
+    if col5.button("⭐⭐⭐⭐⭐"):
+        st.session_state.rating = 5
+
+    # Display selected rating
+    if st.session_state.rating > 0:
+        st.success(f"آپ نے {st.session_state.rating} ⭐ ریٹنگ دی۔ شکریہ! 🙌")
